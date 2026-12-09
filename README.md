@@ -1,0 +1,43 @@
+# Lua & Estação
+
+Página responsiva que mostra a fase principal da Lua e a estação do ano no Hemisfério Sul. A data atual é carregada automaticamente, e o calendário permite consultar outras datas.
+
+## Como abrir
+
+Abra `index.html` em um navegador moderno. O projeto não usa frameworks nem requer instalação de dependências. Para consultar as fases pela API, é necessária uma conexão com a internet.
+
+## O que a página mostra
+
+- Fase lunar associada à data consultada, com emoji e descrição.
+- Estação do ano no Hemisfério Sul, com cores e conteúdo próprios para primavera, verão, outono e inverno.
+- Calendário interativo para selecionar uma data passada ou futura.
+- Quatro cards com o intervalo entre cada fase principal e a próxima; o período da data selecionada fica destacado.
+- Assinatura Messias.Dev no rodapé, com lema e contato.
+
+## Dados lunares
+
+As datas e os horários das fases principais são consultados na [API do U.S. Naval Observatory (USNO)](https://aa.usno.navy.mil/data/api). A API fornece os eventos em Tempo Universal (UTC); o navegador converte os horários para o fuso local.
+
+Os quatro eventos retornados pela API são Lua Nova, Primeiro Quarto, Lua Cheia e Último Quarto. Na interface, Primeiro Quarto aparece como “Lua Crescente” e Último Quarto como “Lua Minguante”. Os intervalos nos cards vão do evento principal até o evento seguinte.
+
+A API cobre datas entre 1700 e 2100. Se a consulta não puder ser feita — por falta de conexão, indisponibilidade do serviço ou data fora dessa faixa — a página mostra uma fase aproximada e informa que as datas não estão disponíveis.
+
+## Estações
+
+As estações são determinadas pela data do calendário, seguindo os limites usados no projeto:
+
+- Verão: de 21 de dezembro a 19 de março.
+- Outono: de 20 de março a 20 de junho.
+- Inverno: de 21 de junho a 21 de setembro.
+- Primavera: de 22 de setembro a 20 de dezembro.
+
+As cores do fundo e os detalhes visuais mudam conforme a estação.
+
+## Organização
+
+- `index.html`: contém o HTML, CSS e JavaScript da página, além da imagem da assinatura embutida. Pode ser aberto diretamente no navegador.
+- `README.md`: este guia do projeto.
+
+## Tecnologias
+
+HTML5, CSS3 e JavaScript puro. Não há frameworks ou fontes externas.
