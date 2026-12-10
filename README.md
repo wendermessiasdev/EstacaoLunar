@@ -10,8 +10,9 @@ Abra `index.html` em um navegador moderno. O projeto não usa frameworks nem req
 
 - Fase lunar associada à data consultada, com emoji e descrição.
 - Estação do ano no Hemisfério Sul, com cores e conteúdo próprios para primavera, verão, outono e inverno.
-- Calendário interativo para selecionar uma data passada ou futura.
+- Calendário interativo para selecionar uma data passada ou futura; ao escolher, Lua e estação são atualizadas automaticamente.
 - Quatro cards com o intervalo entre cada fase principal e a próxima; o período da data selecionada fica destacado.
+- Quatro cards com os períodos das estações; a estação da data consultada fica destacada.
 - Assinatura Messias.Dev no rodapé, com lema e contato.
 
 ## Dados lunares
@@ -31,11 +32,14 @@ As estações são determinadas pela data do calendário, seguindo os limites us
 - Inverno: de 21 de junho a 21 de setembro.
 - Primavera: de 22 de setembro a 20 de dezembro.
 
+Os cards mostram a data de início e o dia em que começa a estação seguinte. Por exemplo, em 20 de março começa o outono.
+
 As cores do fundo e os detalhes visuais mudam conforme a estação.
 
 ## Organização
 
-- `index.html`: contém o HTML, CSS e JavaScript da página, além da imagem da assinatura embutida. Pode ser aberto diretamente no navegador.
+- `index.html`: contém o HTML, CSS e JavaScript da página. Pode ser aberto diretamente no navegador.
+- `assinatura-messias-dev.svg`: imagem da assinatura usada no rodapé. Mantenha este arquivo na mesma pasta do HTML.
 - `README.md`: este guia do projeto.
 
 ## Tecnologias
