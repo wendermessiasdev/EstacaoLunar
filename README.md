@@ -9,8 +9,10 @@ Abra `index.html` em um navegador moderno. O projeto não usa frameworks nem req
 ## O que a página mostra
 
 - Fase lunar associada à data consultada, com emoji e descrição.
+- Próxima fase da Lua na sequência de quatro fases, usando o ciclo do USNO já carregado.
 - Estação do ano no Hemisfério Sul, com cores e conteúdo próprios para primavera, verão, outono e inverno.
-- Calendário interativo para selecionar uma data passada ou futura; ao escolher, Lua e estação são atualizadas automaticamente.
+- Data de início da próxima estação, calculada pelas regras de calendário do projeto.
+- Calendário interativo para selecionar uma data passada ou futura; ao escolher, Lua e estação são atualizadas automaticamente. O campo marca a data atual com “(Hoje)”, e o cabeçalho oferece um atalho de volta para hoje.
 - Quatro cards com o intervalo entre cada fase principal e a próxima; o período da data selecionada fica destacado.
 - Quatro cards com os períodos das estações; a estação da data consultada fica destacada.
 - Assinatura Messias.Dev no rodapé, com lema e contato.
@@ -38,7 +40,9 @@ As cores do fundo e os detalhes visuais mudam conforme a estação.
 
 ## Organização
 
-- `index.html`: contém o HTML, CSS e JavaScript da página. Pode ser aberto diretamente no navegador.
+- `index.html`: estrutura HTML e ponto de entrada da página.
+- `styles.css`: estilos, temas sazonais, layout responsivo e transições.
+- `script.js`: calendário, cálculo das estações e consulta à API do USNO.
 - `assinatura-messias-dev.svg`: imagem da assinatura usada no rodapé. Mantenha este arquivo na mesma pasta do HTML.
 - `README.md`: este guia do projeto.
 
