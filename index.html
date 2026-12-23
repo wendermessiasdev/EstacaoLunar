@@ -64,9 +64,6 @@
             <button class="calendar-nav" id="calendar-next" type="button" aria-label="Próximo mês">›</button>
             <button class="calendar-close" id="calendar-close" type="button" aria-label="Fechar calendário">×</button>
           </div>
-          <div class="calendar-weekdays" aria-hidden="true">
-            <span class="calendar-weekday">Seg</span><span class="calendar-weekday">Ter</span><span class="calendar-weekday">Qua</span><span class="calendar-weekday">Qui</span><span class="calendar-weekday">Sex</span><span class="calendar-weekday">Sáb</span><span class="calendar-weekday">Dom</span>
-          </div>
           <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Dias do mês"></div>
           <div class="calendar-footer"><button class="calendar-today" id="calendar-today" type="button">Hoje</button></div>
         </dialog>
@@ -75,7 +72,18 @@
           <h2 class="sequence-heading" id="sequence-title">Sequência das Fases da Lua</h2>
           <p class="sequence-caption" id="sequence-caption">Intervalo entre cada fase principal e a próxima · datas no seu horário local</p>
           <ol class="phase-list" id="phase-list" aria-label="As quatro fases principais da Lua"></ol>
-          <p class="sequence-source">Cálculo astronômico: <a href="https://aa.usno.navy.mil/data/api" target="_blank" rel="noopener noreferrer">U.S. Naval Observatory (USNO)</a> · cobertura de 1700 a 2100</p>
+        </section>
+
+        <section class="annual-lunar-section" aria-labelledby="annual-lunar-title">
+          <h2 class="sequence-heading" id="annual-lunar-title">Calendário lunar</h2>
+          <p class="sequence-caption">Todas as fases principais nos próximos 12 meses</p>
+          <button class="annual-lunar-toggle" id="annual-lunar-toggle" type="button" aria-expanded="false" aria-controls="annual-lunar-content">
+            <span id="annual-lunar-toggle-label">Ver calendário completo</span>
+            <span class="annual-lunar-toggle-icon" id="annual-lunar-toggle-icon" aria-hidden="true">＋</span>
+          </button>
+          <div class="annual-lunar-content" id="annual-lunar-content" hidden>
+            <div class="lunar-month-grid" id="lunar-month-grid" aria-live="polite"></div>
+          </div>
         </section>
 
         <section class="season-sequence" aria-labelledby="season-sequence-title">

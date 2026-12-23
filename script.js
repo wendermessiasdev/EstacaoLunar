@@ -89,11 +89,92 @@
     const rangeDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
     const rangeDateTimeFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const nextSeasonDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
+    const lunarMonthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
+    const lunarEventDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
+    const annualLunarToggle = document.getElementById("annual-lunar-toggle");
+    const annualLunarToggleLabel = document.getElementById("annual-lunar-toggle-label");
+    const annualLunarToggleIcon = document.getElementById("annual-lunar-toggle-icon");
+    const annualLunarContent = document.getElementById("annual-lunar-content");
+    const lunarMonthGrid = document.getElementById("lunar-month-grid");
+    let annualLunarEvents = null;
+    let annualLunarDate = null;
+    let annualLunarLoading = false;
+
+    // Cria os meses sob demanda para manter a página inicial leve.
+    function renderAnnualLunarCalendar(events, selectedDate) {
+      const start = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+      const end = new Date(selectedDate.getFullYear() + 1, selectedDate.getMonth(), selectedDate.getDate());
+      const visibleEvents = events.filter((event) => event.instant >= start && event.instant < end);
+      const months = new Map();
+
+      visibleEvents.forEach((event) => {
+        const phaseIndex = phaseIndexFromApiName(event.phaseName);
+        if (phaseIndex === -1) return;
+        const key = `${event.instant.getFullYear()}-${String(event.instant.getMonth() + 1).padStart(2, "0")}`;
+        if (!months.has(key)) months.set(key, { date: event.instant, events: [] });
+        months.get(key).events.push({ event, phase: moonPhases[phaseIndex] });
+      });
+
+      lunarMonthGrid.replaceChildren();
+      if (months.size === 0) {
+        lunarMonthGrid.textContent = "Não há datas disponíveis para este período.";
+        return;
+      }
+
+      months.forEach(({ date, events: monthEvents }) => {
+        const card = document.createElement("article");
+        card.className = "lunar-month-card";
+        const heading = document.createElement("h3");
+        heading.className = "lunar-month-title";
+        heading.textContent = lunarMonthFormatter.format(date);
+        const list = document.createElement("ul");
+        list.className = "lunar-event-list";
+
+        monthEvents.forEach(({ event, phase }) => {
+          const item = document.createElement("li");
+          item.className = "lunar-event-row";
+          const icon = document.createElement("span");
+          icon.className = "lunar-event-emoji";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = phase.emoji;
+          const label = document.createElement("span");
+          label.className = "lunar-event-label";
+          label.textContent = phase.name;
+          const eventDate = document.createElement("time");
+          eventDate.className = "lunar-event-date";
+          eventDate.dateTime = localDateString(event.instant);
+          eventDate.textContent = lunarEventDateFormatter.format(event.instant);
+          item.append(icon, label, eventDate);
+          list.appendChild(item);
+        });
+
+        card.append(heading, list);
+        lunarMonthGrid.appendChild(card);
+      });
+    }
+
+    annualLunarToggle.addEventListener("click", () => {
+      const open = annualLunarContent.hidden;
+      annualLunarContent.hidden = !open;
+      annualLunarToggle.setAttribute("aria-expanded", String(open));
+      annualLunarToggleLabel.textContent = open ? "Fechar calendário" : "Ver calendário completo";
+      annualLunarToggleIcon.textContent = open ? "−" : "＋";
+      annualLunarToggle.classList.toggle("is-open", open);
+      if (!open) return;
+      if (annualLunarLoading) {
+        lunarMonthGrid.textContent = "Carregando as próximas fases…";
+      } else if (annualLunarEvents && annualLunarDate) {
+        renderAnnualLunarCalendar(annualLunarEvents, annualLunarDate);
+      } else {
+        lunarMonthGrid.textContent = "As datas do calendário lunar não estão disponíveis sem conexão com o USNO.";
+      }
+    });
 
     async function getUsnoCycle(date) {
       const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
       startDate.setDate(startDate.getDate() - 40);
-      const url = `https://aa.usno.navy.mil/api/moon/phases/date?date=${formatApiDate(startDate)}&nump=16`;
+      // 60 eventos cobrem mais de um ano; a mesma resposta alimenta a página toda.
+      const url = `https://aa.usno.navy.mil/api/moon/phases/date?date=${formatApiDate(startDate)}&nump=60`;
       const response = await fetch(url);
       if (!response.ok) throw new Error("A API do USNO não respondeu.");
       const payload = await response.json();
@@ -121,6 +202,8 @@
     let renderSequence = 0;
     async function render(date) {
       const sequenceId = ++renderSequence;
+      annualLunarLoading = true;
+      if (!annualLunarContent.hidden) lunarMonthGrid.textContent = "Carregando as próximas fases…";
       const season = getSeason(date);
       const isToday = localDateString(date) === localDateString(new Date());
 
@@ -146,8 +229,12 @@
       });
 
       try {
-        const { cycle, activeIndex } = await getUsnoCycle(date);
+        const { cycle, events, activeIndex } = await getUsnoCycle(date);
         if (sequenceId !== renderSequence) return;
+        annualLunarLoading = false;
+        annualLunarEvents = events;
+        annualLunarDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+        if (!annualLunarContent.hidden) renderAnnualLunarCalendar(annualLunarEvents, annualLunarDate);
         const phase = moonPhases[activeIndex];
         document.getElementById("moon-emoji").textContent = phase.emoji;
         document.getElementById("phase-name").textContent = phase.name;
@@ -180,6 +267,10 @@
         });
       } catch (error) {
         if (sequenceId !== renderSequence) return;
+        annualLunarLoading = false;
+        annualLunarEvents = null;
+        annualLunarDate = null;
+        if (!annualLunarContent.hidden) lunarMonthGrid.textContent = "As datas do calendário lunar não estão disponíveis sem conexão com o USNO.";
         const activeIndex = getApproximatePhaseIndex(date);
         const phase = moonPhases[activeIndex];
         document.getElementById("moon-emoji").textContent = phase.emoji;
@@ -237,45 +328,79 @@
       calendarTitle.textContent = calendarTitleFormatter.format(visibleMonth);
       calendarGrid.replaceChildren();
 
+      const weekdays = [
+        ["Seg", "Segunda-feira"], ["Ter", "Terça-feira"], ["Qua", "Quarta-feira"],
+        ["Qui", "Quinta-feira"], ["Sex", "Sexta-feira"], ["Sáb", "Sábado"], ["Dom", "Domingo"]
+      ];
+      const weekdayRow = document.createElement("div");
+      weekdayRow.className = "calendar-weekdays";
+      weekdayRow.setAttribute("role", "row");
+      weekdays.forEach(([shortName, fullName]) => {
+        const heading = document.createElement("span");
+        heading.className = "calendar-weekday";
+        heading.setAttribute("role", "columnheader");
+        heading.setAttribute("aria-label", fullName);
+        heading.textContent = shortName;
+        weekdayRow.appendChild(heading);
+      });
+      calendarGrid.appendChild(weekdayRow);
+
       const firstOfMonth = new Date(year, month, 1, 12);
       const mondayOffset = (firstOfMonth.getDay() + 6) % 7;
       const firstVisibleDay = new Date(year, month, 1 - mondayOffset, 12);
       const todayValue = localDateString(new Date());
       const selectedValue = dateInput.value;
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+      const tabStopDate = selectedValue.startsWith(monthPrefix)
+        ? selectedValue
+        : todayValue.startsWith(monthPrefix) ? todayValue : localDateString(firstOfMonth);
 
-      for (let index = 0; index < 42; index += 1) {
-        const day = new Date(firstVisibleDay.getFullYear(), firstVisibleDay.getMonth(), firstVisibleDay.getDate() + index, 12);
-        const value = localDateString(day);
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "calendar-day";
-        button.textContent = String(day.getDate());
-        button.dataset.date = value;
-        button.setAttribute("aria-label", calendarDayFormatter.format(day));
-        button.tabIndex = value === selectedValue || (!selectedValue && day.getMonth() === month && day.getDate() === 1) ? 0 : -1;
-        if (day.getMonth() !== month) button.classList.add("is-outside");
-        if (value === todayValue) button.classList.add("is-today");
-        if (value === selectedValue) {
-          button.classList.add("is-selected");
-          button.setAttribute("aria-pressed", "true");
+      for (let weekIndex = 0; weekIndex < 6; weekIndex += 1) {
+        const weekRow = document.createElement("div");
+        weekRow.className = "calendar-week";
+        weekRow.setAttribute("role", "row");
+
+        for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+          const index = weekIndex * 7 + dayIndex;
+          const day = new Date(firstVisibleDay.getFullYear(), firstVisibleDay.getMonth(), firstVisibleDay.getDate() + index, 12);
+          const value = localDateString(day);
+          const cell = document.createElement("div");
+          cell.setAttribute("role", "gridcell");
+          cell.setAttribute("aria-selected", String(value === selectedValue));
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "calendar-day";
+          button.textContent = String(day.getDate());
+          button.dataset.date = value;
+          button.setAttribute("aria-label", calendarDayFormatter.format(day));
+          button.tabIndex = value === tabStopDate ? 0 : -1;
+          button.setAttribute("aria-pressed", String(value === selectedValue));
+          if (day.getMonth() !== month) button.classList.add("is-outside");
+          if (value === todayValue) {
+            button.classList.add("is-today");
+            button.setAttribute("aria-current", "date");
+          }
+          if (value === selectedValue) button.classList.add("is-selected");
+
+          button.addEventListener("click", () => {
+            setSelectedDate(day);
+            dateDialog.close();
+            renderCalendar();
+            render(day);
+          });
+          button.addEventListener("keydown", (event) => {
+            const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+            if (!movement) return;
+            event.preventDefault();
+            const nextDay = new Date(day.getFullYear(), day.getMonth(), day.getDate() + movement, 12);
+            visibleMonth = new Date(nextDay.getFullYear(), nextDay.getMonth(), 1, 12);
+            renderCalendar();
+            calendarGrid.querySelector(`[data-date="${localDateString(nextDay)}"]`)?.focus();
+          });
+          cell.appendChild(button);
+          weekRow.appendChild(cell);
         }
-
-        button.addEventListener("click", () => {
-          setSelectedDate(day);
-          dateDialog.close();
-          renderCalendar();
-          render(day);
-        });
-        button.addEventListener("keydown", (event) => {
-          const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
-          if (!movement) return;
-          event.preventDefault();
-          const nextDay = new Date(day.getFullYear(), day.getMonth(), day.getDate() + movement, 12);
-          visibleMonth = new Date(nextDay.getFullYear(), nextDay.getMonth(), 1, 12);
-          renderCalendar();
-          calendarGrid.querySelector(`[data-date="${localDateString(nextDay)}"]`)?.focus();
-        });
-        calendarGrid.appendChild(button);
+        calendarGrid.appendChild(weekRow);
       }
     }
 

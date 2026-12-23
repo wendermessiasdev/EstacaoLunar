@@ -201,7 +201,8 @@
     }
     .calendar-nav { font-size: 26px; }
     .calendar-close { font-size: 24px; }
-    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-weekdays, .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-grid { display: grid; gap: 6px; }
     .calendar-weekdays { margin-bottom: 8px; }
     .calendar-weekday { display: grid; place-items: center; min-height: 40px; color: var(--muted); font-size: 15px; font-weight: 650; text-transform: uppercase; }
     .calendar-day { min-width: 0; min-height: 54px; padding: 0; color: var(--text); background: rgba(255, 255, 255, .045); border: 1px solid transparent; border-radius: 12px; font-size: 17px; cursor: pointer; transition: background 140ms ease, border-color 140ms ease, transform 140ms ease; }
@@ -224,8 +225,6 @@
     .phase-sequence { margin: 72px 0 0; }
     .sequence-heading { margin: 0; font-size: clamp(24px, 3vw, 28px); font-weight: 620; letter-spacing: .005em; }
     .sequence-caption { margin: 10px 0 26px; color: var(--muted); font-size: 16px; line-height: 1.65; }
-    .sequence-source { margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
-    .sequence-source a { color: var(--accent); text-underline-offset: 3px; }
     .phase-list {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -261,6 +260,33 @@
     .phase-card.is-active .phase-card-name, .season-timeline-card.is-active .season-timeline-name { color: var(--accent); font-weight: 650; }
     @keyframes data-arrive { from { opacity: .58; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
     .content.data-updated { animation: data-arrive 440ms ease both; }
+
+    .annual-lunar-section { margin: 68px 0 0; }
+    .annual-lunar-toggle {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      min-height: 54px; padding: 13px 18px; color: var(--text); font-size: 17px; font-weight: 650;
+      line-height: 1.5; text-align: left; cursor: pointer; background: var(--card);
+      border: 1px solid var(--card-border); border-radius: 14px;
+      transition: background var(--ease), border-color var(--ease), color var(--ease);
+    }
+    .annual-lunar-toggle:hover { border-color: color-mix(in srgb, var(--accent) 62%, transparent); }
+    .annual-lunar-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .annual-lunar-toggle.is-open { border-color: color-mix(in srgb, var(--accent) 62%, transparent); }
+    .annual-lunar-toggle-icon { color: var(--accent); font-size: 24px; font-weight: 500; line-height: 1; }
+    .annual-lunar-content { overflow: clip; }
+    .lunar-month-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+      margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 1.6;
+    }
+    .lunar-month-card {
+      padding: 18px; background: var(--card); border: 1px solid var(--card-border); border-radius: 15px;
+    }
+    .lunar-month-title { margin: 0 0 12px; color: var(--text); font-size: 18px; font-weight: 650; text-transform: capitalize; }
+    .lunar-event-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .lunar-event-row { display: grid; grid-template-columns: 25px minmax(0, 1fr); align-items: center; column-gap: 7px; }
+    .lunar-event-emoji { font-size: 19px; line-height: 1; }
+    .lunar-event-label { color: var(--text); }
+    .lunar-event-date { grid-column: 2; color: var(--muted); font-size: 15px; }
 
     .season-sequence { margin: 68px 0 0; }
     .season-list {
@@ -325,14 +351,21 @@
       .calendar-day { min-height: 54px; border-radius: 13px; font-size: 17px; }
       .submit-button { width: 100%; }
       .phase-sequence { margin-top: 44px; }
-      .phase-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .phase-card { min-height: 128px; }
+      .phase-list { width: min(100%, 330px); grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: center; gap: 10px; margin-inline: auto; }
+      .phase-card { min-height: 120px; gap: 10px; padding: 14px; }
       .phase-card-emoji { font-size: 30px; }
+      .annual-lunar-section { margin-top: 54px; }
+      .annual-lunar-toggle { min-height: 60px; padding-inline: 18px; font-size: 18px; }
+      .lunar-month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .lunar-month-card { padding: 16px; }
       .season-sequence { margin-top: 54px; }
       .season-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .season-timeline-card { min-height: 128px; }
       .site-footer { gap: 17px; padding: 25px 0 28px; }
       .site-signature { width: min(100%, 340px); }
+    }
+    @media (max-width: 360px) {
+      .lunar-month-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
