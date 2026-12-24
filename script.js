@@ -16,10 +16,10 @@
     });
     // As quatro fases principais correspondem aos eventos calculados pelo USNO.
     const moonPhases = [
-      { apiName: "New Moon", name: "Lua Nova", emoji: "🌑", description: "Começo de um novo ciclo lunar; a face iluminada fica voltada para longe da Terra." },
-      { apiName: "First Quarter", name: "Lua Crescente", emoji: "🌒", description: "A Lua chega ao quarto crescente e segue aumentando sua parte iluminada." },
-      { apiName: "Full Moon", name: "Lua Cheia", emoji: "🌕", description: "A face visível da Lua está completamente iluminada pelo Sol." },
-      { apiName: "Last Quarter", name: "Lua Minguante", emoji: "🌘", description: "A Lua chega ao quarto minguante e segue diminuindo sua parte iluminada." }
+      { apiName: "New Moon", name: "Lua Nova", emoji: "🌑", description: "Começo de um novo ciclo lunar; a face iluminada fica voltada para longe da Terra.", insight: "É o momento ideal para começar novos projetos e plantar sementes." },
+      { apiName: "First Quarter", name: "Lua Crescente", emoji: "🌒", description: "A Lua chega ao quarto crescente e segue aumentando sua parte iluminada.", insight: "Perfeito para dar os primeiros passos em algo que você quer crescer." },
+      { apiName: "Full Moon", name: "Lua Cheia", emoji: "🌕", description: "A face visível da Lua está completamente iluminada pelo Sol.", insight: "Momento de plenitude, quando tudo parece brilhar com mais intensidade." },
+      { apiName: "Last Quarter", name: "Lua Minguante", emoji: "🌘", description: "A Lua chega ao quarto minguante e segue diminuindo sua parte iluminada.", insightEmoji: "🌗", insight: "Hora de soltar, descansar e se preparar para um novo ciclo." }
     ];
 
     // Cria os quatro cards uma vez; datas e destaque são atualizados a cada consulta.
@@ -89,6 +89,28 @@
     const rangeDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
     const rangeDateTimeFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const nextSeasonDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
+    const fullMoonDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+    const sharePhaseLink = document.getElementById("share-phase");
+
+    // Prepara uma mensagem para o WhatsApp com a data e o endereço da página publicada.
+    function updateMoonExtras(date, phase, estimated = false) {
+      document.getElementById("moon-insight-text").textContent = `${phase.insightEmoji || phase.emoji} ${phase.insight}`;
+      const isToday = localDateString(date) === localDateString(new Date());
+      const when = isToday ? "de hoje" : `de ${fullMoonDateFormatter.format(date)}`;
+      const estimate = estimated ? " (estimativa)" : "";
+      let message = `Olha a fase da Lua ${when}: ${phase.name}${estimate} 🌙`;
+      if (/^https?:$/.test(location.protocol)) {
+        const pageUrl = new URL(location.href);
+        pageUrl.search = "";
+        pageUrl.hash = "";
+        if (!isToday) pageUrl.searchParams.set("data", localDateString(date));
+        message += ` — confira em ${pageUrl.href}`;
+      }
+      const whatsappUrl = new URL("https://wa.me/");
+      whatsappUrl.searchParams.set("text", message);
+      sharePhaseLink.href = whatsappUrl.href;
+      sharePhaseLink.hidden = false;
+    }
     const lunarMonthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
     const lunarEventDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
     const annualLunarToggle = document.getElementById("annual-lunar-toggle");
@@ -202,6 +224,8 @@
     let renderSequence = 0;
     async function render(date) {
       const sequenceId = ++renderSequence;
+      window.MoonVisual?.update(date).catch(() => {});
+      sharePhaseLink.hidden = true;
       annualLunarLoading = true;
       if (!annualLunarContent.hidden) lunarMonthGrid.textContent = "Carregando as próximas fases…";
       const season = getSeason(date);
@@ -236,9 +260,9 @@
         annualLunarDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
         if (!annualLunarContent.hidden) renderAnnualLunarCalendar(annualLunarEvents, annualLunarDate);
         const phase = moonPhases[activeIndex];
-        document.getElementById("moon-emoji").textContent = phase.emoji;
         document.getElementById("phase-name").textContent = phase.name;
         document.getElementById("phase-description").textContent = phase.description;
+        updateMoonExtras(date, phase);
         const selectedDate = localDateString(date);
         const phaseOnDate = cycle.find((event) =>
           phaseIndexFromApiName(event.phaseName) !== -1 && localDateString(event.instant) === selectedDate
@@ -273,9 +297,9 @@
         if (!annualLunarContent.hidden) lunarMonthGrid.textContent = "As datas do calendário lunar não estão disponíveis sem conexão com o USNO.";
         const activeIndex = getApproximatePhaseIndex(date);
         const phase = moonPhases[activeIndex];
-        document.getElementById("moon-emoji").textContent = phase.emoji;
         document.getElementById("phase-name").textContent = phase.name;
         document.getElementById("phase-description").textContent = `${phase.description} Fase estimada; não foi possível consultar a API agora.`;
+        updateMoonExtras(date, phase, true);
         document.getElementById("next-phase-notice").textContent = "Próxima fase indisponível sem os dados do USNO.";
         document.getElementById("sequence-caption").textContent = "Datas indisponíveis · conecte-se à internet para consultar o USNO";
         document.querySelectorAll(".phase-card").forEach((card, index) => {
@@ -297,10 +321,6 @@
       };
       content.addEventListener("animationend", finishDataAnimation);
 
-      // Reinicia a animação da Lua a cada consulta.
-      const moon = document.getElementById("moon-visual");
-      moon.style.animation = "none";
-      requestAnimationFrame(() => { moon.style.animation = ""; });
     }
 
     const dateInput = document.getElementById("date-input");
@@ -418,9 +438,21 @@
       if (dateDialog.open) dateDialog.close();
     }
 
-    setSelectedDate(new Date());
+    // Links compartilhados podem abrir diretamente a data consultada.
+    function getInitialDate() {
+      const value = new URLSearchParams(location.search).get("data");
+      if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(year, month - 1, day, 12);
+        if (year >= 1700 && year <= 2100 && localDateString(date) === value) return date;
+      }
+      return new Date();
+    }
+
+    const initialDate = getInitialDate();
+    setSelectedDate(initialDate);
     renderCalendar();
-    render(new Date());
+    render(initialDate);
 
     dateDisplay.addEventListener("click", openCalendar);
     calendarOpen.addEventListener("click", openCalendar);

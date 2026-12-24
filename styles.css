@@ -50,6 +50,7 @@
     }
 
     button, input { font: inherit; }
+    [hidden] { display: none !important; }
 
     .page-shell {
       width: min(100% - 36px, 1080px);
@@ -107,22 +108,23 @@
       width: 67%; aspect-ratio: 1; border-radius: 50%;
       background: var(--glow); filter: blur(30px);
       transition: background var(--ease);
+      animation: moon-glow 6s ease-in-out infinite alternate;
     }
     .moon-disc {
-      display: grid;
-      place-items: center;
+      position: relative;
       width: 58%; aspect-ratio: 1;
       border-radius: 50%;
-      color: #342f28;
-      background: radial-gradient(circle at 34% 29%, #fffdf2 0, var(--moon) 44%, #e7d9b4 100%);
-      box-shadow: 0 0 28px rgba(255, 244, 208, .24), 0 0 95px var(--glow), inset -12px -12px 22px rgba(79, 67, 47, .12);
-      font-size: clamp(92px, 19vw, 150px);
-      line-height: 1;
-      transition: transform var(--ease), background var(--ease), box-shadow var(--ease);
-      animation: moon-arrive 700ms both;
+      box-shadow: 0 0 28px var(--glow);
+      animation: moon-drift 9s ease-in-out infinite alternate;
     }
-    .moon-disc span { transform: translateY(-2%); filter: drop-shadow(0 4px 8px rgba(54, 45, 28, .14)); }
-    @keyframes moon-arrive { from { opacity: .45; transform: scale(.91) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    .moon-layer {
+      position: absolute; inset: 0; overflow: hidden; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+      transition: opacity 850ms ease-in-out;
+    }
+    .moon-layer.is-visible { opacity: 1; }
+    .moon-surface { display: block; width: 100%; height: 100%; border-radius: 50%; transform: rotate(180deg); }
+    @keyframes moon-drift { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+    @keyframes moon-glow { from { opacity: .7; transform: scale(.98); } to { opacity: 1; transform: scale(1.04); } }
     .star { position: absolute; color: var(--accent); opacity: .78; animation: twinkle 3s ease-in-out infinite alternate; }
     .star.one { top: 20%; left: 8%; font-size: 14px; }
     .star.two { top: 31%; right: 9%; font-size: 10px; animation-delay: 800ms; }
@@ -131,7 +133,19 @@
 
     .phase-name { margin: 12px 0 0; font-size: clamp(29px, 4vw, 38px); font-weight: 650; letter-spacing: -.015em; }
     .phase-description { max-width: 480px; margin: 12px auto 12px; color: var(--muted); font-size: 16px; line-height: 1.7; }
-    .phase-next-notice { width: fit-content; max-width: 100%; margin: 0 auto 34px; color: var(--accent); font-size: 16px; font-weight: 650; line-height: 1.65; letter-spacing: .01em; }
+    .moon-insight { max-width: 460px; margin: 0 auto 12px; color: var(--muted); }
+    .moon-insight h3 { margin: 0; font-size: 15px; font-weight: 650; color: var(--accent-soft); }
+    .moon-insight p { margin: 2px 0 0; font-size: 15px; line-height: 1.6; }
+    .quiet-button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 7px 13px; color: var(--accent); background: transparent;
+      border: 1px solid var(--card-border); border-radius: 10px; font-size: 15px;
+      font-weight: 600; line-height: 1.5; cursor: pointer; text-decoration: none;
+    }
+    .quiet-button:hover { background: var(--card); border-color: var(--accent-soft); }
+    .quiet-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .phase-next-notice { width: fit-content; max-width: 100%; margin: 0 auto 8px; color: var(--accent); font-size: 16px; font-weight: 650; line-height: 1.65; letter-spacing: .01em; }
+    .phase-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 540px; margin: 0 auto 30px; }
     .season-next-notice { width: fit-content; max-width: min(100%, 520px); margin: -18px auto 36px; color: var(--muted); font-size: 16px; font-weight: 600; line-height: 1.65; text-align: center; }
 
     .season-card {
@@ -338,7 +352,8 @@
       main { padding: 10px 0 38px; }
       .moon-stage { margin-block: 7px 0; }
       .phase-description { margin-bottom: 12px; }
-      .phase-next-notice { margin-bottom: 28px; }
+      .phase-actions { margin-bottom: 26px; }
+      .quiet-button { min-height: 48px; }
       .season-next-notice { margin: -14px auto 32px; }
       .season-card { padding: 20px; gap: 18px; }
       .date-form { align-items: stretch; flex-direction: column; }

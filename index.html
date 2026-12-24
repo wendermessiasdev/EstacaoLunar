@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17211e">
   <meta name="description" content="Descubra a fase da Lua e a estação do ano no Hemisfério Sul.">
+  <meta name="application-version" content="1.4.0">
   <title>Lua & Estação — o céu de cada dia</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -29,11 +30,18 @@
         <div class="moon-stage" aria-hidden="true">
           <span class="star one">✦</span><span class="star two">✧</span><span class="star three">✦</span>
           <div class="moon-halo"></div>
-          <div class="moon-disc" id="moon-visual"><span id="moon-emoji">🌔</span></div>
+          <div class="moon-disc" id="moon-visual"></div>
         </div>
         <h2 class="phase-name" id="phase-name">Lua Crescente</h2>
         <p class="phase-description" id="phase-description"></p>
+        <aside class="moon-insight" aria-labelledby="moon-insight-title">
+          <h3 id="moon-insight-title">Uma curiosidade</h3>
+          <p id="moon-insight-text"></p>
+        </aside>
         <p class="phase-next-notice" id="next-phase-notice" aria-live="polite"></p>
+        <div class="phase-actions">
+          <a class="quiet-button" id="share-phase" target="_blank" rel="noopener noreferrer" hidden>🟢 Compartilhar no WhatsApp</a>
+        </div>
 
         <article class="season-card" aria-live="polite">
           <div class="season-icon" id="season-icon" aria-hidden="true">🌸</div>
@@ -104,6 +112,7 @@
     </footer>
   </div>
 
+  <script src="moon-visual.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
