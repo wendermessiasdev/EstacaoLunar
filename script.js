@@ -98,17 +98,15 @@
       const isToday = localDateString(date) === localDateString(new Date());
       const when = isToday ? "de hoje" : `de ${fullMoonDateFormatter.format(date)}`;
       const estimate = estimated ? " (estimativa)" : "";
-      let message = `Olha a fase da Lua ${when}: ${phase.name}${estimate} 🌙`;
+      let message = `Olha a fase da Lua ${when}: ${phase.name}${estimate}`;
       if (/^https?:$/.test(location.protocol)) {
         const pageUrl = new URL(location.href);
         pageUrl.search = "";
         pageUrl.hash = "";
         if (!isToday) pageUrl.searchParams.set("data", localDateString(date));
-        message += ` — confira em ${pageUrl.href}`;
+        message += `\nConfira em ${pageUrl.href}`;
       }
-      const whatsappUrl = new URL("https://wa.me/");
-      whatsappUrl.searchParams.set("text", message);
-      sharePhaseLink.href = whatsappUrl.href;
+      sharePhaseLink.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
       sharePhaseLink.hidden = false;
     }
     const lunarMonthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
